@@ -83,7 +83,7 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
         String placeholderSql = StringUtils.question2Placeholder(sql);
 
         //2.解析sql的响应结果，和占位符对应的表字段关系
-        Statement statement = CCJSqlParserUtil.parse(placeholderSql);
+        Statement statement = CCJSqlParserUtil.parse(StringUtils.replaceLineBreak(placeholderSql));
         PoJoEncrtptorStatementVisitor poJoEncrtptorStatementVisitor = new PoJoEncrtptorStatementVisitor();
         statement.accept(poJoEncrtptorStatementVisitor);
 
@@ -157,7 +157,7 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
         } else {
             List<Field> allFields = ReflectUtils.getNotStaticFinalFields(res.getClass());
             for (Field field : allFields) {
-                //优先取响应实体类上面的@PoJoResultEncryptor 的信息 ，取不到再根据实体类上面标注的信息取
+                //优先取响应实体类字段上面的@PoJoResultEncryptor 的信息 ，取不到再根据实体类上面标注的信息取
                 PoJoResultEncryptor poJoResultEncryptor = field.getAnnotation(PoJoResultEncryptor.class);
                 FieldEncryptor fieldEncryptor = getFieldEncryptorByFieldName(field.getName(), fieldInfos);
                 PoJoAlgorithmEnum poJoAlgorithmEnum = Optional.ofNullable(poJoResultEncryptor)
