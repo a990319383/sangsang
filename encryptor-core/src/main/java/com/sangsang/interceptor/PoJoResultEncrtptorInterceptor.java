@@ -83,7 +83,7 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
         String placeholderSql = StringUtils.question2Placeholder(sql);
 
         //2.解析sql的响应结果，和占位符对应的表字段关系
-        Statement statement = CCJSqlParserUtil.parse(placeholderSql);
+        Statement statement = CCJSqlParserUtil.parse(StringUtils.replaceLineBreak(placeholderSql));
         PoJoEncrtptorStatementVisitor poJoEncrtptorStatementVisitor = new PoJoEncrtptorStatementVisitor();
         statement.accept(poJoEncrtptorStatementVisitor);
 
@@ -125,13 +125,18 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
     }
 
     /**
-     * 对需要加密的对象属性进行加密
+     * 对需要密文存储的对象属性进行解密
      *
      * @author liutangqi
      * @date 2024/7/26 16:24
      * @Param [res, fieldInfos]
      **/
     private Object decryptor(Object res, List<FieldEncryptorInfoDto> fieldInfos) throws IllegalAccessException {
+        //0.整个对象都为null，直接返回
+        if (res == null) {
+            return res;
+        }
+
         //1.基础数据类型对应的包装类或字符串或时间类型
         if (DecryptConstant.FUNDAMENTAL.contains(res.getClass())) {
             //1.1 响应类型是字符串，并且该sql 查询结果只有一个字段
@@ -157,7 +162,7 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
         } else {
             List<Field> allFields = ReflectUtils.getNotStaticFinalFields(res.getClass());
             for (Field field : allFields) {
-                //优先取响应实体类上面的@PoJoResultEncryptor 的信息 ，取不到再根据实体类上面标注的信息取
+                //优先取响应实体类字段上面的@PoJoResultEncryptor 的信息 ，取不到再根据实体类上面标注的信息取
                 PoJoResultEncryptor poJoResultEncryptor = field.getAnnotation(PoJoResultEncryptor.class);
                 FieldEncryptor fieldEncryptor = getFieldEncryptorByFieldName(field.getName(), fieldInfos);
                 PoJoAlgorithmEnum poJoAlgorithmEnum = Optional.ofNullable(poJoResultEncryptor)
