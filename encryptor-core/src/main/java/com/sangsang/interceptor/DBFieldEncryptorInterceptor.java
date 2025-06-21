@@ -3,9 +3,9 @@ package com.sangsang.interceptor;
 import com.sangsang.domain.annos.FieldInterceptorOrder;
 import com.sangsang.domain.constants.InterceptorOrderConstant;
 import com.sangsang.util.InterceptorUtil;
+import com.sangsang.util.JsqlparserUtil;
 import com.sangsang.util.StringUtils;
 import com.sangsang.visitor.dbencrtptor.DBDencryptStatementVisitor;
-import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.statement.Statement;
 import org.apache.ibatis.executor.statement.StatementHandler;
 import org.apache.ibatis.mapping.BoundSql;
@@ -52,7 +52,7 @@ public class DBFieldEncryptorInterceptor implements Interceptor, BeanPostProcess
         //4.将原sql进行加解密处理
         String newSql = oldSql;
         try {
-            Statement statement = CCJSqlParserUtil.parse(StringUtils.replaceLineBreak(oldSql));
+            Statement statement = JsqlparserUtil.parse(oldSql);
             DBDencryptStatementVisitor DBDencryptStatementVisitor = new DBDencryptStatementVisitor();
             statement.accept(DBDencryptStatementVisitor);
             if (StringUtils.isNotBlank(DBDencryptStatementVisitor.getResultSql())) {
