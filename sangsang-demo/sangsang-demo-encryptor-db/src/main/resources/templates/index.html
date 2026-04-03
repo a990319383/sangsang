@@ -2,6 +2,7 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="data:,">
     <title>【sangsang】</title>
     <style>
         * {
@@ -334,12 +335,53 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f0f0f0;
+        }
+
+        .pagination button:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #1677ff;
+            color: #fff;
+            border-color: #1677ff;
+        }
+
+        .pagination .page-info {
+            font-size: 14px;
+            color: #666;
+            margin: 0 8px;
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="page-header">
         <h2>【sangsang】db模式加密演示，其中电话号码是密文存储</h2>
+        <h3> 操作下方增删改查，可初步体验db模式数据库加密效果</h3>
         <p style="margin-top:8px;font-size:13px;">项目地址：
             <a href="https://gitee.com/tired-of-the-water/sangsang"
                target="_blank" style="color:#1677ff;">https://gitee.com/tired-of-the-water/sangsang</a>
@@ -429,6 +471,16 @@
             </tr>
             </tbody>
         </table>
+        <div class="pagination" id="pagination">
+            <button onclick="changePage(1)" id="firstPage">首页</button>
+            <button onclick="changePage(currentPage - 1)" id="prevPage">上一页</button>
+            <span class="page-info">
+                第 <span id="currentPageNum">1</span> 页 / 共 <span id="totalPages">1</span> 页，
+                总计 <span id="totalRecords">0</span> 条
+            </span>
+            <button onclick="changePage(currentPage + 1)" id="nextPage">下一页</button>
+            <button onclick="changePage(totalPages)" id="lastPage">末页</button>
+        </div>
     </div>
 </div>
 
@@ -482,6 +534,11 @@
 <script>
     var editId = null;
     var deleteId = null;
+    var currentPage = 1;
+    var totalPages = 1;
+    var pageSize = 10;
+    var currentUserName = '';
+    var currentPhone = '';
 
     /* ---- 全屏loading + 防抖 ---- */
     var _loading = false;
@@ -500,15 +557,23 @@
         return _loading;
     }
 
-    function loadList() {
+    function loadList(resetPage) {
         if (isLoading()) return;
         showLoading();
         var userName = document.getElementById('searchName').value.trim();
         var phone = document.getElementById('searchPhone').value.trim();
+        // 搜索条件变化时重置到第一页
+        if (resetPage !== false && (userName !== currentUserName || phone !== currentPhone)) {
+            currentPage = 1;
+        }
+        currentUserName = userName;
+        currentPhone = phone;
         var params = [];
         if (userName) params.push('userName=' + encodeURIComponent(userName));
         if (phone) params.push('phone=' + encodeURIComponent(phone));
-        var url = '/user/list' + (params.length ? '?' + params.join('&') : '');
+        params.push('pageNum=' + currentPage);
+        params.push('pageSize=' + pageSize);
+        var url = '/user/list?' + params.join('&');
         fetch(url)
             .then(function (r) {
                 return r.json();
@@ -516,10 +581,12 @@
             .then(function (data) {
                 renderTable(data.users);
                 renderSqlPanel(data.sqlLogs);
+                updatePagination(data.total, data.pageNum, data.pageSize);
             })
             .catch(function () {
                 renderTable([]);
                 renderSqlPanel([]);
+                updatePagination(0, 1, pageSize);
             })
             .finally(function () {
                 hideLoading();
@@ -630,8 +697,10 @@
 
     function handleResponse(r) {
         return r.json().then(function (data) {
+            currentPage = 1;
             renderTable(data.users);
             renderSqlPanel(data.sqlLogs);
+            updatePagination(data.total, data.pageNum, data.pageSize);
         });
     }
 
@@ -711,6 +780,27 @@
             .finally(function () {
                 hideLoading();
             });
+    }
+
+    function changePage(page) {
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        loadList(false);
+    }
+
+    function updatePagination(total, pageNum, pageSize) {
+        totalPages = Math.ceil(total / pageSize);
+        if (totalPages === 0) totalPages = 1;
+        currentPage = pageNum;
+
+        document.getElementById('currentPageNum').textContent = pageNum;
+        document.getElementById('totalPages').textContent = totalPages;
+        document.getElementById('totalRecords').textContent = total;
+
+        document.getElementById('firstPage').disabled = pageNum === 1;
+        document.getElementById('prevPage').disabled = pageNum === 1;
+        document.getElementById('nextPage').disabled = pageNum === totalPages;
+        document.getElementById('lastPage').disabled = pageNum === totalPages;
     }
 
     // 点击遮罩关闭弹窗

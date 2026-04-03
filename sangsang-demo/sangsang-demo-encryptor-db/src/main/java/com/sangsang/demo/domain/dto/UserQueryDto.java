@@ -19,4 +19,14 @@ public class UserQueryDto {
      * 电话号码（模糊搜索）
      */
     private String phone;
+
+    /**
+     * 页码（从1开始）
+     */
+    private Integer pageNum;
+
+    /**
+     * 每页大小
+     */
+    private Integer pageSize;
 }

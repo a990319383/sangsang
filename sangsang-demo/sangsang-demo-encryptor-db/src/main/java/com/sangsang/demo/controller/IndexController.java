@@ -1,6 +1,5 @@
 package com.sangsang.demo.controller;
 
-import com.sangsang.demo.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

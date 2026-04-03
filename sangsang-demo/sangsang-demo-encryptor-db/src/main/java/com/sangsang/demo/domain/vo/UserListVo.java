@@ -26,4 +26,19 @@ public class UserListVo {
      * sangsang改写前后的SQL对比列表
      */
     private List<SqlLogBo> sqlLogs;
+
+    /**
+     * 总记录数
+     */
+    private Long total;
+
+    /**
+     * 当前页码
+     */
+    private Integer pageNum;
+
+    /**
+     * 每页大小
+     */
+    private Integer pageSize;
 }
