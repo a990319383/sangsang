@@ -447,6 +447,9 @@ public class EncryptorDbTest {
     //UPDATE将COLLATE表达式的完整结果写入密文存储字段
     String u25 = "UPDATE tb_user SET phone = user_name COLLATE utf8mb4_bin WHERE id = ?";
 
+    //update set 后面是case
+    String u26 = "UPDATE tb_user SET phone = CASE WHEN ? IS NULL THEN ? ELSE ? END WHERE id = ?";
+
     //MERGE的ON、UPDATE和INSERT分支
     String m1 = "MERGE INTO tb_user AS t USING tb_user AS s ON(t.phone = ?) WHEN MATCHED THEN UPDATE SET phone = ? WHEN NOT MATCHED THEN INSERT (id, phone) VALUES (?, ?)";
 
@@ -467,7 +470,7 @@ public class EncryptorDbTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要测试的sql
-        String sql = s80;
+        String sql = u26;
         System.out.println("----------------------------------------------------------------------------");
         System.out.println(sql);
         System.out.println("----------------------------------------------------------------------------");

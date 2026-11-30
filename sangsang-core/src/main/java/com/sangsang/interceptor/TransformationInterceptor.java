@@ -1,5 +1,6 @@
 package com.sangsang.interceptor;
 
+import com.sangsang.cache.fieldparse.TableCache;
 import com.sangsang.cache.transformation.TransformationSqlCache;
 import com.sangsang.domain.annos.FieldInterceptorOrder;
 import com.sangsang.domain.constants.FieldConstant;
@@ -77,6 +78,10 @@ public class TransformationInterceptor implements Interceptor, BeanPostProcessor
             }
         } catch (Exception e) {
             log.error("【sangsang】<transformation>语法转换 sql异常 原sql:{}", oldSql, e);
+            //开启了 Fail-Closed sql解析异常后，抛出异常，不再执行
+            if (TableCache.getCurConfig().isFailClosed()) {
+                throw e;
+            }
         } finally {
             //8. 移除掉此逻辑中会使用到的ThreadLocal
             clearThreadLocal(oldSql);

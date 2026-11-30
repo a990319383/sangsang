@@ -59,6 +59,10 @@ public class DBFieldEncryptorInterceptor implements Interceptor, BeanPostProcess
             }
         } catch (Exception e) {
             log.error("【sangsang】<encryptor>加解密sql异常 原sql:{}", oldSql, e);
+            //开启了 Fail-Closed sql解析异常后，抛出异常，不再执行
+            if (TableCache.getCurConfig().isFailClosed()) {
+                throw e;
+            }
         }
 
         //5.反射修改 SQL 语句。

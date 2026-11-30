@@ -48,6 +48,12 @@ public class SangSangProperties {
     private List<String> identifierQuote = new ArrayList<>();
 
     /**
+     * 当框架语法解析遇到异常时，是否抛出异常，不再继续往下执行
+     * 默认是true: 抛出异常，中断往下执行，避免执行错误的sql，导致数据异常
+     */
+    private boolean failClosed = true;
+
+    /**
      * 加解密相关的配置
      **/
     private EncryptorProperties encryptor;

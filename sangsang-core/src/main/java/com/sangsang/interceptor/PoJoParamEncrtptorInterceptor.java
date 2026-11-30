@@ -85,9 +85,17 @@ public class PoJoParamEncrtptorInterceptor implements Interceptor, BeanPostProce
      **/
     private Pair<Map<String, ColumnTableDto>, List<FieldEncryptorInfoDto>> parseSql(String sql) throws JSQLParserException {
         //1.解析sql的响应结果，和占位符对应的表字段关系
-        Statement statement = JsqlparserUtil.parse(sql);
         PoJoEncrtptorStatementVisitor poJoEncrtptorStatementVisitor = new PoJoEncrtptorStatementVisitor();
-        statement.accept(poJoEncrtptorStatementVisitor);
+        try {
+            Statement statement = JsqlparserUtil.parse(sql);
+            statement.accept(poJoEncrtptorStatementVisitor);
+        } catch (Exception e) {
+            log.error("【sangsang】<encryptor>解析sql异常 原sql:{}", sql, e);
+            //开启了 Fail-Closed sql解析异常后，抛出异常，不再执行
+            if (TableCache.getCurConfig().isFailClosed()) {
+                throw e;
+            }
+        }
 
         //2.获取解析结果
         Map<String, ColumnTableDto> placeholderColumnTableMap = poJoEncrtptorStatementVisitor.getPlaceholderColumnTableMap();
