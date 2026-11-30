@@ -1,5 +1,6 @@
 package com.sangsang.interceptor;
 
+import com.sangsang.cache.fieldparse.TableCache;
 import com.sangsang.domain.annos.FieldInterceptorOrder;
 import com.sangsang.domain.constants.InterceptorOrderConstant;
 import com.sangsang.util.InterceptorUtil;
@@ -53,6 +54,10 @@ public class FieldDefaultInterceptor implements Interceptor, BeanPostProcessor {
             }
         } catch (Exception e) {
             log.error("【sangsang】<field-default>设置默认值异常 原sql:{}", oldSql, e);
+            //开启了 Fail-Closed sql解析异常后，抛出异常，不再执行
+            if (TableCache.getCurConfig().isFailClosed()) {
+                throw e;
+            }
         }
 
         //4.反射修改 SQL 语句。
