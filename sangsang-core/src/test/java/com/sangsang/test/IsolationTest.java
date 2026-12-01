@@ -171,7 +171,7 @@ public class IsolationTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要的sql
-        String sql = up2;
+        String sql = i2;
 
         //开始进行数据隔离
         Statement statement = JsqlparserUtil.parse(sql);
