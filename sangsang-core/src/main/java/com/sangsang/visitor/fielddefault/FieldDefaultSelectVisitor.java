@@ -92,8 +92,8 @@ public class FieldDefaultSelectVisitor extends BaseFieldParseTable implements Se
     @Override
     public void visit(PlainSelect plainSelect) {
         //1.存在select * 不做处理
-        //具体不处理的原因见：com.sangsang.visitor.fielddefault.FieldDefaultStatementVisitor.visit(net.sf.jsqlparser.statement.insert.Insert)
-        //或搜索日志:【sangsang】insert 存在*。此情况无法设置默认值!!!请规范语法!!!
+        //这里一般是 insert select 场景才会走这段逻辑，当这里的select 中有* 的话，需要有当前表的字段顺序才能把*展开。
+        //当前框架是只会缓存有功能标注的表的字段信息，这个场景下，我们标注的是insert的表，所以大概率这里是没有select的表字段信息的，所以这里不对这种场景进行兼容
         List<SelectItem<?>> selectItems = plainSelect.getSelectItems();
         SelectItem<?> allColumnItem = plainSelect.getSelectItems().stream()
                 .filter(f -> (f.getExpression() instanceof AllColumns) || (f.getExpression() instanceof AllTableColumns))

@@ -42,7 +42,7 @@ public class FieldDefaultInterceptor implements Interceptor, BeanPostProcessor {
         String oldSql = boundSql.getSql();
         log.debug("【sangsang】<field-default>旧sql：{}", oldSql);
 
-        //3.将原sql进行加解密处理
+        //3.将原sql设置默认值
         String newSql = oldSql;
         try {
             Statement statement = JsqlparserUtil.parse(oldSql);
