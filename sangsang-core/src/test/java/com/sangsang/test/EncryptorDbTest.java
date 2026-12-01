@@ -447,8 +447,11 @@ public class EncryptorDbTest {
     //UPDATE将COLLATE表达式的完整结果写入密文存储字段
     String u25 = "UPDATE tb_user SET phone = user_name COLLATE utf8mb4_bin WHERE id = ?";
 
-    //update set 后面是case
-    String u26 = "UPDATE tb_user SET phone = CASE WHEN ? IS NULL THEN ? ELSE ? END WHERE id = ?";
+    //update set 后面是case 字段 when条件
+    String u26 = "update tb_user tu join tb_role tr on tu.id = tr.id set tr.role_name = case tu.phone when ? then concat(tu.phone,'1') else concat(tu.phone,'2') end where tu.id = 1";
+
+    //update set 后面是 case when条件
+    String u27 = "update tb_user tu join tb_role tr on tu.id = tr.id set tr.role_name = case when tu.phone = '1' then concat(tu.phone,'1') when tu.phone = '2' then concat(tu.phone,'2') else concat(tu.phone,'3') end where tu.id = 1";
 
     //MERGE的ON、UPDATE和INSERT分支
     String m1 = "MERGE INTO tb_user AS t USING tb_user AS s ON(t.phone = ?) WHEN MATCHED THEN UPDATE SET phone = ? WHEN NOT MATCHED THEN INSERT (id, phone) VALUES (?, ?)";
@@ -470,7 +473,7 @@ public class EncryptorDbTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要测试的sql
-        String sql = u26;
+        String sql = u27;
         System.out.println("----------------------------------------------------------------------------");
         System.out.println(sql);
         System.out.println("----------------------------------------------------------------------------");
@@ -496,7 +499,7 @@ public class EncryptorDbTest {
             i1, i2, i3, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i18, i19, i20, i21, i22, i23, i24,//i4 autoFill=false时预期抛出异常，i17已废弃
             up1, up2,
             d1, d2, d3, d4, d5, d6, d7,
-            u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24, u25,
+            u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24, u25, u26, u27,
             m1
     );
 
