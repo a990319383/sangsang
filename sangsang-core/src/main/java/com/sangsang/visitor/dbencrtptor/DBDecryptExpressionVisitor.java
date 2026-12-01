@@ -29,7 +29,6 @@ import net.sf.jsqlparser.statement.select.ParenthesedSelect;
 import net.sf.jsqlparser.statement.select.Select;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 将每一项字段  如果需要加密的，则进行加密
@@ -601,32 +600,46 @@ public class DBDecryptExpressionVisitor extends BaseDEcryptParseTable implements
      **/
     @Override
     public void visit(CaseExpression caseExpression) {
-        //处理case的条件
+        //1.处理case的条件
         Expression switchExpression = caseExpression.getSwitchExpression();
+        FieldEncryptor upstreamFieldEncryptor = null;
         if (switchExpression != null) {
-            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
-            switchExpression.accept(expressionVisitor);
-            caseExpression.setSwitchExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(switchExpression));
+            //1.1 如果是字段，则获取这个字段头上注解，作为上游对应字段传给后续的when
+            if (switchExpression instanceof Column) {
+                upstreamFieldEncryptor = JsqlparserUtil.needEncryptFieldEncryptor((Column) switchExpression, this);
+            }
+            //1.2 不是字段的话(有可能是个函数)，单独对这个表达式进行解密处理
+            else {
+                DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
+                switchExpression.accept(expressionVisitor);
+                caseExpression.setSwitchExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(switchExpression));
+            }
         }
 
-        //处理when的条件
+        //2.处理when的条件
         if (!CollectionUtils.isEmpty(caseExpression.getWhenClauses())) {
-            List<WhenClause> whenClauses = caseExpression.getWhenClauses().stream()
-                    .map(m -> {
-                        DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
-                        m.accept(expressionVisitor);
-                        // 这里返回的类型肯定是通过构造函数传输过去的，所以可以直接强转（这里过去是WhenClause WhenClause下一层才是Column才会转换类型）
-                        return (WhenClause) (Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(m));
-                    }).collect(Collectors.toList());
-            caseExpression.setWhenClauses(whenClauses);
+            for (WhenClause whenClause : caseExpression.getWhenClauses()) {
+                //2.1 when 语法，对应的上游字段是 case
+                Expression whenExpression = whenClause.getWhenExpression();
+                DBDecryptExpressionVisitor whenExpressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.UPSTREAM_COLUMN, upstreamFieldEncryptor);
+                whenExpression.accept(whenExpressionVisitor);
+                Optional.ofNullable(whenExpressionVisitor.getProcessedExpression()).ifPresent(whenClause::setWhenExpression);
+
+                //2.2 then语法，对应的上游字段是当前整个表达式的上游字段（比如：update set xxx = case 这种语法场景）
+                Expression thenExpression = whenClause.getThenExpression();
+                DBDecryptExpressionVisitor thenExpressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.UPSTREAM_COLUMN, this.getUpstreamFieldEncryptor());
+                thenExpression.accept(thenExpressionVisitor);
+                Optional.ofNullable(thenExpressionVisitor.getProcessedExpression()).ifPresent(whenClause::setThenExpression);
+            }
         }
 
-        //处理else
+        //3.处理else
         Expression elseExpression = caseExpression.getElseExpression();
         if (elseExpression != null) {
-            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
-            elseExpression.accept(expressionVisitor);
-            caseExpression.setElseExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(elseExpression));
+            //else 的上游字段也是当前整个表达式的上游字段（比如：update set xxx = case 这种语法场景）
+            DBDecryptExpressionVisitor elseExpressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.UPSTREAM_COLUMN, this.getUpstreamFieldEncryptor());
+            elseExpression.accept(elseExpressionVisitor);
+            Optional.ofNullable(elseExpressionVisitor.getProcessedExpression()).ifPresent(caseExpression::setElseExpression);
         }
     }
 
@@ -634,14 +647,14 @@ public class DBDecryptExpressionVisitor extends BaseDEcryptParseTable implements
     public void visit(WhenClause whenClause) {
         Expression thenExpression = whenClause.getThenExpression();
         if (thenExpression != null) {
-            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
+            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.UPSTREAM_COLUMN, this.getUpstreamFieldEncryptor());
             thenExpression.accept(expressionVisitor);
             whenClause.setThenExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(thenExpression));
         }
 
         Expression whenExpression = whenClause.getWhenExpression();
         if (whenExpression != null) {
-            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
+            DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.UPSTREAM_COLUMN, this.getUpstreamFieldEncryptor());
             whenExpression.accept(expressionVisitor);
             whenClause.setWhenExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(whenExpression));
         }

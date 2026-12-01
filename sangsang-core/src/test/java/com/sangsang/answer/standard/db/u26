@@ -1,0 +1,1 @@
+UPDATE tb_user tu JOIN tb_role tr ON tu.id = tr.id SET tr.role_name = CASE tu.phone WHEN TO_BASE64(AES_ENCRYPT(?, '7uq?q8g3@q')) THEN TO_BASE64(AES_ENCRYPT(concat(CAST(AES_DECRYPT(FROM_BASE64(tu.phone), '7uq?q8g3@q') AS CHAR), '1'), '测试秘钥')) ELSE TO_BASE64(AES_ENCRYPT(concat(CAST(AES_DECRYPT(FROM_BASE64(tu.phone), '7uq?q8g3@q') AS CHAR), '2'), '测试秘钥')) END WHERE tu.id = 1
