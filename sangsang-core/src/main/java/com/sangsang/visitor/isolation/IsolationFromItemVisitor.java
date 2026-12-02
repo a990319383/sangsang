@@ -62,15 +62,17 @@ public class IsolationFromItemVisitor extends BaseFieldParseTable implements Fro
      **/
     @Override
     public void visit(LateralSubSelect lateralSubSelect) {
-        if (lateralSubSelect.getSelect() == null) {
+        Select select = lateralSubSelect.getSelect();
+        if (select == null) {
             return;
         }
-        //因为可以访问外部作用域，并且相对独立，所以解析结果不能污染上级作用域的解析结果，故这里用newInstanceIndividualMap
-        FieldParseParseTableSelectVisitor fieldParseParseTableSelectVisitor = FieldParseParseTableSelectVisitor.newInstanceIndividualMap(this);
-        lateralSubSelect.getSelect().accept(fieldParseParseTableSelectVisitor);
 
-        //利用单独的解析结果集，进行语法隔离处理
-        lateralSubSelect.getSelect().accept(IsolationSelectVisitor.newInstanceCurLayer(fieldParseParseTableSelectVisitor));
+        //虽然LATERAL子查询可以访问外部作用域，但是做数据隔离时，我们不希望外层作用域的筛选条件重复出现在内层，所以这里单独解析一遍
+        FieldParseParseTableSelectVisitor fpSelectVisitor = FieldParseParseTableSelectVisitor.newInstanceFirstLayer();
+        select.accept(fpSelectVisitor);
+
+        //利用单独的解析结果集，对select 进行语法隔离处理
+        select.accept(IsolationSelectVisitor.newInstanceCurLayer(fpSelectVisitor));
     }
 
     @Override
