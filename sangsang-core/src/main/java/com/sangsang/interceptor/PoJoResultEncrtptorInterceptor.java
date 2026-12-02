@@ -242,7 +242,8 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
             for (Map.Entry<String, Object> entry : (Set<Map.Entry<String, Object>>) resMap.entrySet()) {
                 FieldEncryptor fieldEncryptor = getFieldEncryptorByFieldName(entry.getKey(), fieldEncryptorMap);
                 if (fieldEncryptor != null) {
-                    CollectionUtils.putList(fieldEncryptorStrategyMap, EncryptorInstanceCache.<String>getInstance(fieldEncryptor.value()), (String) entry.getValue(), new HashSet<>());
+                    String entryValue = Optional.ofNullable(entry.getValue()).map(Object::toString).orElse(null);
+                    CollectionUtils.putList(fieldEncryptorStrategyMap, EncryptorInstanceCache.<String>getInstance(fieldEncryptor.value()), entryValue, new HashSet<>());
                 }
             }
         }
@@ -335,7 +336,8 @@ public class PoJoResultEncrtptorInterceptor implements Interceptor, BeanPostProc
                 FieldEncryptor fieldEncryptor = getFieldEncryptorByFieldName(entry.getKey(), fieldEncryptorMap);
                 if (fieldEncryptor != null) {
                     FieldEncryptorStrategy fieldEncryptorStrategy = EncryptorInstanceCache.<String>getInstance(fieldEncryptor.value());
-                    resMap.put(entry.getKey(), cleartextMap.get(ClassCacheKey.buildKey(fieldEncryptorStrategy.getClass())).get((String) entry.getValue()));
+                    String entryValue = Optional.ofNullable(entry.getValue()).map(Object::toString).orElse(null);
+                    resMap.put(entry.getKey(), cleartextMap.get(ClassCacheKey.buildKey(fieldEncryptorStrategy.getClass())).get(entryValue));
                 }
             }
             return resMap;
