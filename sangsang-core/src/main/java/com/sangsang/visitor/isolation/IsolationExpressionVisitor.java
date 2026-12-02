@@ -641,6 +641,7 @@ public class IsolationExpressionVisitor extends BaseFieldParseTable implements E
     @Override
     public void visit(Select selectBody) {
         //注意：这种语法都是单独的一个sql，这个sql解析出来的结果只有这个嵌套层才会使用，外层不会使用，所以不能用外层的解析结果
+        //这里单独解析的话，内层作用域就不会增加外层作用域的隔离条件
         //1.数据权限隔离这个场景，这里不需要上游的解析结果，单独解析这个查询语句即可
         FieldParseParseTableSelectVisitor sFieldSelectItemVisitor = FieldParseParseTableSelectVisitor.newInstanceFirstLayer();
         selectBody.accept(sFieldSelectItemVisitor);

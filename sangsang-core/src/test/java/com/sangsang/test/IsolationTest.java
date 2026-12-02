@@ -54,6 +54,9 @@ public class IsolationTest {
     // 验证 FROM 使用括号包裹多张真实表时，括号内的表仍能参与数据隔离
     String s14 = "select * from (tb_user tu join sys_user su on tu.id = su.id)";
 
+    //where条件中有单独的查询
+    String s15 = "select * from tb_user ts where (select max(id) from tb_user ts2) = ts.id";
+
     // 验证多层括号 FROM 中的嵌套 SELECT 能够继续进行数据隔离
     String s16 = "select * from ((select * from tb_user) tu join sys_user su on tu.id = su.id)";
 
@@ -74,9 +77,6 @@ public class IsolationTest {
 
     // 验证 QUALIFY 条件中的 IN 子查询能够进行数据隔离
     String s22 = "select row_number() over (order by tu.id) as rn from tb_user tu qualify rn in (select id from sys_user)";
-
-    //where条件中有单独的查询
-    String s15 = "select * from tb_user ts where (select max(id) from tb_user ts2) = ts.id";
 
     //普通的update语句
     String u1 = "update tb_user set usert_name = ? where id = ?";
@@ -171,7 +171,7 @@ public class IsolationTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要的sql
-        String sql = i2;
+        String sql = s20;
 
         //开始进行数据隔离
         Statement statement = JsqlparserUtil.parse(sql);

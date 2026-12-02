@@ -609,15 +609,14 @@ public class JsqlparserUtil {
 
             //2.3.3 当前表可能存在多个隔离策略，将其格式转换为key是表字段，value是隔离字段
             Map<String, List<DataIsolationStrategy>> isolationFieldMap = new FieldHashMapWrapper<>();
-            dataIsolationStrategies.stream()
-                    .forEach(f -> {
-                        String isolationField = f.getIsolationField(anyFieldInfo.getSourceTableName());
-                        if (StringUtils.isNotBlank(isolationField)) {
-                            List<DataIsolationStrategy> strategies = isolationFieldMap.getOrDefault(isolationField, new ArrayList<>());
-                            strategies.add(f);
-                            isolationFieldMap.put(isolationField, strategies);
-                        }
-                    });
+            for (DataIsolationStrategy isoStrategy : dataIsolationStrategies) {
+                String isolationField = isoStrategy.getIsolationField(anyFieldInfo.getSourceTableName());
+                if (StringUtils.isNotBlank(isolationField)) {
+                    List<DataIsolationStrategy> strategies = isolationFieldMap.getOrDefault(isolationField, new ArrayList<>());
+                    strategies.add(isoStrategy);
+                    isolationFieldMap.put(isolationField, strategies);
+                }
+            }
             if (CollectionUtils.isEmpty(isolationFieldMap)) {
                 continue;
             }
