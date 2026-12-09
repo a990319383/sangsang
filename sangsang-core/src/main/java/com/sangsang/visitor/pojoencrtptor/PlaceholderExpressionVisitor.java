@@ -131,7 +131,7 @@ public class PlaceholderExpressionVisitor extends PlaceholderFieldParseTable imp
     @Override
     public void visit(JdbcParameter jdbcParameter) {
         //当上游字段是Column时，构建占位符字段对应信息
-        if (this.upstreamExpression.getUpstreamExpression() instanceof Column) {
+        if (this.upstreamExpression != null && this.upstreamExpression.getUpstreamExpression() instanceof Column) {
             ColumnTableDto columnTableDto = this.upstreamExpression;
             this.getPlaceholderColumnTableMap().put(JsqlparserUtil.buildPlaceholder(jdbcParameter), columnTableDto);
         }
@@ -610,7 +610,10 @@ public class PlaceholderExpressionVisitor extends PlaceholderFieldParseTable imp
 
     @Override
     public void visit(OracleHierarchicalExpression oracleHierarchicalExpression) {
-
+        Optional.ofNullable(oracleHierarchicalExpression.getStartExpression())
+                .ifPresent(p -> p.accept(this));
+        Optional.ofNullable(oracleHierarchicalExpression.getConnectExpression())
+                .ifPresent(p -> p.accept(this));
     }
 
     @Override

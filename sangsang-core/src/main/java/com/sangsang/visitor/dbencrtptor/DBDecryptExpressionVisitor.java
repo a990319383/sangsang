@@ -726,10 +726,14 @@ public class DBDecryptExpressionVisitor extends BaseDEcryptParseTable implements
 
     @Override
     public void visit(CastExpression cast) {
+        //先单独拆解处理cast函数里面的内容
         Expression leftExpression = cast.getLeftExpression();
         DBDecryptExpressionVisitor expressionVisitor = DBDecryptExpressionVisitor.newInstanceCurLayer(this);
         leftExpression.accept(expressionVisitor);
-        cast.setLeftExpression(Optional.ofNullable(expressionVisitor.getProcessedExpression()).orElse(leftExpression));
+        Optional.ofNullable(expressionVisitor.getProcessedExpression()).ifPresent(cast::setLeftExpression);
+
+        //如果存在上游表达式，则需要对整个cast处理一次
+        this.processedExpression = EncryptorDbVisitorUtil.upstreamExpressionDispose(cast, this);
     }
 
 
@@ -779,7 +783,10 @@ public class DBDecryptExpressionVisitor extends BaseDEcryptParseTable implements
 
     @Override
     public void visit(OracleHierarchicalExpression oexpr) {
-
+        Optional.ofNullable(oexpr.getStartExpression())
+                .ifPresent(p -> p.accept(this));
+        Optional.ofNullable(oexpr.getConnectExpression())
+                .ifPresent(p -> p.accept(this));
     }
 
     @Override

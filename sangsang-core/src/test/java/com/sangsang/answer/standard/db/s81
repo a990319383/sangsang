@@ -1,0 +1,1 @@
+SELECT CAST(AES_DECRYPT(FROM_BASE64(phone), '7uq?q8g3@q') AS CHAR) AS phone FROM tb_user WHERE TO_BASE64(AES_ENCRYPT(CAST(? AS VARCHAR (100)), '7uq?q8g3@q')) = phone

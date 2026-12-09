@@ -208,6 +208,10 @@ public class PlaceholderSelectVisitor extends PlaceholderFieldParseTable impleme
         if (having != null) {
             having.accept(placeholderWhereExpressionVisitor);
         }
+
+        //7.解析Oracle系的递归
+        Optional.ofNullable(plainSelect.getOracleHierarchical())
+                .ifPresent(p -> p.accept(placeholderWhereExpressionVisitor));
     }
 
     /**
