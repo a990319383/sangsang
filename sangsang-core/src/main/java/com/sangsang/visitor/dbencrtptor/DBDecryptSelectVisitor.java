@@ -8,6 +8,7 @@ import com.sangsang.util.JsqlparserUtil;
 import com.sangsang.util.visitor.EncryptorDbVisitorUtil;
 import com.sangsang.visitor.fieldparse.FieldParseParseTableSelectVisitor;
 import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.OracleHierarchicalExpression;
 import net.sf.jsqlparser.expression.Parenthesis;
 import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
@@ -193,6 +194,10 @@ public class DBDecryptSelectVisitor extends BaseFieldParseTable implements Selec
 
         //10.对order by中的字段进行解密，保证按照明文语义排序
         EncryptorDbVisitorUtil.orderByElements(plainSelect.getOrderByElements(), this);
+
+        //11.处理oracle系的递归
+        Optional.ofNullable(plainSelect.getOracleHierarchical())
+                .ifPresent(p -> p.accept(DBDecryptExpressionVisitor.newInstanceCurLayer(this, EncryptorFunctionEnum.DEFAULT_DECRYPTION, null)));
     }
 
     /**

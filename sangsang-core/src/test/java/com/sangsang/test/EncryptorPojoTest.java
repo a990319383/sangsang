@@ -219,6 +219,12 @@ public class EncryptorPojoTest {
     //LATERAL子查询中存在密文字段占位符
     String s64 = "select * from tb_user tu left join lateral (select * from tb_role tr where tr.role_name = tu.phone and tr.role_name = ?) x on (true)";
 
+    //常量
+    String s65 = "SELECT ? AS v FROM tb_user;";
+
+    // oracle 递归
+    String s66 = "SELECT phone FROM tb_user START WITH phone = ? CONNECT BY PRIOR id = role_id";
+
     // -----------------insert 测试语句---------------------
     String i1 = "insert into tb_user(id, user_name ,phone) values(1,?,'18243512315'),(2,'南瓜',?)";
 
@@ -381,7 +387,7 @@ public class EncryptorPojoTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要测试的sql
-        String sql = up1;
+        String sql = s66;
         System.out.println("----------------------------------------------------------------------------");
         System.out.println(sql);
         System.out.println("----------------------------------------------------------------------------");
@@ -400,7 +406,7 @@ public class EncryptorPojoTest {
     //需要测试的sql
     List<String> sqls = Arrays.asList(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19,
             s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s33, s34, s35, s36, s37, s38, s39, s40, s41, s42,
-            s43, s44, s45, s46, s47, s48, s49, s50, s51, s52, s53, s54, s55, s56, s57, s58, s61, s62, s63, s64,
+            s43, s44, s45, s46, s47, s48, s49, s50, s51, s52, s53, s54, s55, s56, s57, s58, s61, s62, s63, s64, s65, s66,
             i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19,
             d1, d2, d3, d4, d5, d6, d7,
             u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16,

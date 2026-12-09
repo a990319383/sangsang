@@ -263,6 +263,12 @@ public class EncryptorDbTest {
     //窗口函数的KEEP进行解密，PARTITION BY保持密文分区
     String s80 = "SELECT max(phone) KEEP (DENSE_RANK FIRST ORDER BY phone) OVER (PARTITION BY phone) AS p FROM tb_user";
 
+    //CAST 函数
+    String s81 = "SELECT phone FROM tb_user WHERE CAST(? AS VARCHAR(100)) = phone";
+
+    // oracle 递归
+    String s82 = "SELECT phone FROM tb_user START WITH phone = ? CONNECT BY PRIOR id = role_id";
+
     //临时测试sql
     String s_test_tmp = "select phone ph ,id as iii,'?' from tb_user where phone = ?";
 
@@ -473,7 +479,7 @@ public class EncryptorDbTest {
         CacheTestHelper.testInit(sangSangProperties);
 
         //需要测试的sql
-        String sql = u27;
+        String sql = s82;
         System.out.println("----------------------------------------------------------------------------");
         System.out.println(sql);
         System.out.println("----------------------------------------------------------------------------");
@@ -495,7 +501,7 @@ public class EncryptorDbTest {
     List<String> sqls = Arrays.asList(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19,
             s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s33, s34, s35, s36, s37, s38, s39, s40, s41, s42,
             s43, s44, s45, s46, s47, s48, s49, s50, s51, s52, s53, s54, s55, s56, s57, s58, s59, s61, s62, s63, s64,
-            s65, s66, s67, s68, s69, s70, s71, s72, s73, s74, s75, s76, s77, s78, s79, s80,
+            s65, s66, s67, s68, s69, s70, s71, s72, s73, s74, s75, s76, s77, s78, s79, s80, s81, s82,
             i1, i2, i3, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i18, i19, i20, i21, i22, i23, i24,//i4 autoFill=false时预期抛出异常，i17已废弃
             up1, up2,
             d1, d2, d3, d4, d5, d6, d7,
