@@ -12,6 +12,6 @@ public class FieldDefaultApp {
 
     public static void main(String[] args) {
         SpringApplication.run(FieldDefaultApp.class, args);
-        log.info("【sangsang】<demo-fielddefault> 启动成功，可以访问 localhost:8005 查看效果，结合F12查看接口写法效果更佳");
+        log.info("【sangsang】<demo-fielddefault> 启动成功，可以访问 http://localhost:8105/fielddefault/ 查看效果，结合F12查看接口写法效果更佳");
     }
 }

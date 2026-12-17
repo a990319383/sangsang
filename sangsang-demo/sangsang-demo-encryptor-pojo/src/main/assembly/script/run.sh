@@ -31,9 +31,7 @@ LIB_JARS="$LIB_JARS:$EXTLIB_JARS"
 PIDS=`ps -ef | grep ${JAVA_EXEC} | grep "$DEPLOY_DIR" | awk '{print $2}'`
 #设置日志文件的输出目录
 LOGS_DIR=/logs/web_app/$SERVER_NAME
-if [ ! -d $LOGS_DIR ]; then
-    mkdir $LOGS_DIR
-fi
+mkdir -p "$LOGS_DIR/gc"
 
 #日志
 STDOUT_FILE=$LOGS_DIR/stdout.log

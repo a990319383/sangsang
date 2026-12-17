@@ -1,6 +1,10 @@
 1：启动应用
 sh run.sh start prod|test  # prod|test 不写，则是研发环境
 
+服务端口：8102
+Context Path：/pojo
+本机访问地址：http://localhost:8102/pojo/
+
 2：停止应用
 sh run.sh stop
 

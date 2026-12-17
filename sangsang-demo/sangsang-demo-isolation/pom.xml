@@ -27,7 +27,7 @@
 
 
     <build>
-        <finalName>sangsang-isolation</finalName>
+        <finalName>sangsang-demo-isolation</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>

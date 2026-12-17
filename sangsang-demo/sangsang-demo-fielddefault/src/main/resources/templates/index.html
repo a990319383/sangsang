@@ -528,7 +528,8 @@
     </div>
 </div>
 
-<script>
+<script th:inline="javascript">
+    const contextPath = /*[[@{/}]]*/ '/';
     var editId = null;
     var deleteId = null;
     var currentPage = 1;
@@ -570,7 +571,7 @@
         if (phone) params.push('phone=' + encodeURIComponent(phone));
         params.push('pageNum=' + currentPage);
         params.push('pageSize=' + pageSize);
-        var url = '/user/list?' + params.join('&');
+        var url = contextPath + 'user/list?' + params.join('&');
         fetch(url)
             .then(function (r) {
                 return r.json();
@@ -669,7 +670,7 @@
         if (isLoading()) return;
         showLoading();
         var id = btn.getAttribute('data-id');
-        fetch('/user/get/' + id)
+        fetch(contextPath + 'user/get/' + id)
             .then(function (r) {
                 return r.json();
             })
@@ -720,7 +721,7 @@
                 alert('新增时密码为必填项');
                 return;
             }
-            fetch('/user/save', {
+            fetch(contextPath + 'user/save', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
@@ -737,7 +738,7 @@
                 hideLoading();
             });
         } else {
-            fetch('/user/update', {
+            fetch(contextPath + 'user/update', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
@@ -770,7 +771,7 @@
         if (deleteId == null) return;
         if (isLoading()) return;
         showLoading();
-        fetch('/user/delete/' + deleteId, {method: 'POST'})
+        fetch(contextPath + 'user/delete/' + deleteId, {method: 'POST'})
             .then(function (r) {
                 closeConfirm();
                 return handleResponse(r);
