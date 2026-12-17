@@ -30,7 +30,8 @@ LIB_JARS="$LIB_JARS:$EXTLIB_JARS"
 #应用进程
 PIDS=`ps -ef | grep ${JAVA_EXEC} | grep "$DEPLOY_DIR" | awk '{print $2}'`
 #设置日志文件的输出目录
-
+LOGS_DIR=/logs/web_app/$SERVER_NAME
+mkdir -p "$LOGS_DIR/gc"
 #日志
 #JAVA 环境配置 10,100000表示生成10个文件，每个文件记录100000次gc
 JAVA_OPTS=" -Djava.net.preferIPv4Stack=true -Dlog.home=$LOGS_DIR "

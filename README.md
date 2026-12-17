@@ -67,15 +67,23 @@
 
 >  db模式加解密功能演示平台
 >
->  -  http://localhost:8001/
+>  - http://49.234.17.52/db/
+>
+>  pojo模式加解密功能演示平台
+>
+>  - http://49.234.17.52/pojo/
 >
 >  数据权限自动隔离演示平台
 >
->  - http://localhost:8003/
+>  - http://49.234.17.52/isolation/
 >
 >  异构数据库语法转换
 >
->  - http://localhost:8004/
+>  - http://49.234.17.52/transformation/
+>
+>  数据变更字段自动填充演示平台
+>
+>  - http://49.234.17.52/fielddefault/
 
 ## 调试指南
 

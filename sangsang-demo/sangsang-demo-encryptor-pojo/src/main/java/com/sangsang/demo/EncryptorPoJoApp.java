@@ -12,6 +12,6 @@ public class EncryptorPoJoApp {
 
     public static void main(String[] args) {
         SpringApplication.run(EncryptorPoJoApp.class, args);
-        log.info("【sangsang】<demo-encryptor-pojo> 启动成功，可以访问 localhost:8002 查看效果，结合F12查看接口写法效果更佳");
+        log.info("【sangsang】<demo-encryptor-pojo> 启动成功，可以访问 http://localhost:8102/pojo/ 查看效果，结合F12查看接口写法效果更佳");
     }
 }

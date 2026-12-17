@@ -27,7 +27,7 @@
 
 
     <build>
-        <finalName>sangsang-transformation</finalName>
+        <finalName>sangsang-demo-transformation</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
