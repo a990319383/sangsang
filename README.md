@@ -67,23 +67,23 @@
 
 >  db模式加解密功能演示平台
 >
->  - http://49.234.17.52/db/
+>  - http://www.sangsang.bond/db/
 >
 >  pojo模式加解密功能演示平台
 >
->  - http://49.234.17.52/pojo/
+>  - http://www.sangsang.bond/pojo/
 >
 >  数据权限自动隔离演示平台
 >
->  - http://49.234.17.52/isolation/
+>  - http://www.sangsang.bond/isolation/
 >
 >  异构数据库语法转换
 >
->  - http://49.234.17.52/transformation/
+>  - http://www.sangsang.bond/transformation/
 >
 >  数据变更字段自动填充演示平台
 >
->  - http://49.234.17.52/fielddefault/
+>  - http://www.sangsang.bond/fielddefault/
 
 ## 调试指南
 
